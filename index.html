@@ -1,0 +1,151 @@
+<!doctype html>
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>The Fluid Analyst | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-error-container": "#752121",
+              "inverse-on-surface": "#8e9eb7",
+              "surface-variant": "#d2e4ff",
+              "on-primary": "#f8f7ff",
+              secondary: "#526074",
+              "on-secondary-fixed": "#324053",
+              "on-tertiary-fixed-variant": "#535b71",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary-container": "#455367",
+              "on-secondary": "#f8f8ff",
+              "on-tertiary-container": "#4a5167",
+              "surface-container-low": "#eff4ff",
+              "primary-dim": "#0048c2",
+              error: "#9f403d",
+              "secondary-dim": "#465468",
+              "secondary-fixed": "#d5e3fc",
+              "on-background": "#00345e",
+              "primary-fixed": "#dbe1ff",
+              "on-primary-fixed-variant": "#0050d5",
+              "surface-container": "#e5eeff",
+              "on-tertiary": "#f9f8ff",
+              primary: "#0052dc",
+              "error-dim": "#4e0309",
+              "secondary-fixed-dim": "#c7d5ed",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-surface": "#000f21",
+              "surface-tint": "#0052dc",
+              "primary-fixed-dim": "#c8d3ff",
+              tertiary: "#575f75",
+              "tertiary-container": "#dae2fd",
+              "surface-dim": "#c4dcff",
+              "error-container": "#fe8983",
+              "on-primary-fixed": "#003798",
+              "on-error": "#fff7f6",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-primary": "#618bff",
+              "surface-tint": "#0052dc",
+              "primary-fixed-dim": "#c8d3ff",
+              tertiary: "#575f75",
+              "tertiary-container": "#dae2fd",
+              "surface-dim": "#c4dcff",
+              "error-container": "#fe8983",
+              "on-primary-fixed": "#003798",
+              "on-error": "#fff7f6",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-primary": "#618bff",
+              "surface-tint": "#0052dc",
+              "primary-fixed-dim": "#c8d3ff",
+              tertiary: "#575f75",
+              "tertiary-container": "#dae2fd",
+              "surface-dim": "#c4dcff",
+              "error-container": "#fe8983",
+              "on-primary-fixed": "#003798",
+              "on-error": "#fff7f6",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-primary": "#618bff",
+              "surface-tint": "#0052dc",
+              "primary-fixed-dim": "#c8d3ff",
+              tertiary: "#575f75",
+              "tertiary-container": "#dae2fd",
+              "surface-dim": "#c4dcff",
+              "error-container": "#fe8983",
+              "on-primary-fixed": "#003798",
+              "on-error": "#fff7f6",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-primary": "#618bff",
+              "surface-tint": "#0052dc",
+              "primary-fixed-dim": "#c8d3ff",
+              tertiary: "#575f75",
+              "tertiary-container": "#dae2fd",
+              "surface-dim": "#c4dcff",
+              "error-container": "#fe8983",
+              "on-primary-fixed": "#003798",
+              "on-error": "#fff7f6",
+              "on-surface": "#00345e",
+              "surface-bright": "#f8f9ff",
+              "inverse-primary": "#618bff",
+              "surface-tint": "#0052dc",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            fontFamily: {
+              headline: ["Inter"],
+              body: ["Inter"],
+              label: ["Inter"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #dce9ff;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #cbdcff;
+      }
+    </style>
+  </head>
+  <body class="bg-background text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
