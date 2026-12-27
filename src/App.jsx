@@ -160,30 +160,61 @@ const findSummaryField = (lines, label) => {
   return value || null;
 };
 
+const NOT_FOUND = "Not found";
+
 const parseStatementSummary = (text) => {
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
   return {
-    totalPaymentDue: findSummaryField(lines, "Total Payment Due") || SAMPLE_PAYMENT_SUMMARY.totalPaymentDue,
-    minimumPaymentDue: findSummaryField(lines, "Minimum Payment Due") || SAMPLE_PAYMENT_SUMMARY.minimumPaymentDue,
-    statementPeriod: findSummaryField(lines, "Statement Period") || SAMPLE_PAYMENT_SUMMARY.statementPeriod,
-    paymentDueDate: findSummaryField(lines, "Payment Due Date") || SAMPLE_PAYMENT_SUMMARY.paymentDueDate,
+    totalPaymentDue: findSummaryField(lines, "Total Payment Due") || NOT_FOUND,
+    minimumPaymentDue: findSummaryField(lines, "Minimum Payment Due") || NOT_FOUND,
+    statementPeriod: findSummaryField(lines, "Statement Period") || NOT_FOUND,
+    paymentDueDate: findSummaryField(lines, "Payment Due Date") || NOT_FOUND,
     statementGenerationDate:
-      findSummaryField(lines, "Statement Generation Date") || SAMPLE_PAYMENT_SUMMARY.statementGenerationDate,
-    creditCardNumber: findSummaryField(lines, "Credit Card Number") || SAMPLE_PAYMENT_SUMMARY.creditCardNumber,
-    creditLimit: findSummaryField(lines, "Credit Limit") || SAMPLE_PAYMENT_SUMMARY.creditLimit,
+      findSummaryField(lines, "Statement Generation Date") || NOT_FOUND,
+    creditCardNumber: findSummaryField(lines, "Credit Card Number") || NOT_FOUND,
+    creditLimit: findSummaryField(lines, "(?<!Available )Credit Limit") || NOT_FOUND,
     availableCreditLimit:
-      findSummaryField(lines, "Available Credit Limit") || SAMPLE_PAYMENT_SUMMARY.availableCreditLimit,
-    availableCashLimit: findSummaryField(lines, "Available Cash Limit") || SAMPLE_PAYMENT_SUMMARY.availableCashLimit,
-    previousBalance: findSummaryField(lines, "Previous Balance") || SAMPLE_PAYMENT_SUMMARY.previousBalance,
-    payments: findSummaryField(lines, "Payments") || SAMPLE_PAYMENT_SUMMARY.payments,
-    credits: findSummaryField(lines, "Credits") || SAMPLE_PAYMENT_SUMMARY.credits,
-    purchase: findSummaryField(lines, "Purchase") || SAMPLE_PAYMENT_SUMMARY.purchase,
-    cashAdvance: findSummaryField(lines, "Cash Advance") || SAMPLE_PAYMENT_SUMMARY.cashAdvance,
-    otherDebitCharges: findSummaryField(lines, "Other Debit") || SAMPLE_PAYMENT_SUMMARY.otherDebitCharges,
+      findSummaryField(lines, "Available Credit Limit") || NOT_FOUND,
+    availableCashLimit: findSummaryField(lines, "Available Cash Limit") || NOT_FOUND,
+    previousBalance: findSummaryField(lines, "Previous Balance") || NOT_FOUND,
+    payments: findSummaryField(lines, "Payments") || NOT_FOUND,
+    credits: findSummaryField(lines, "Credits") || NOT_FOUND,
+    purchase: findSummaryField(lines, "Purchase") || NOT_FOUND,
+    cashAdvance: findSummaryField(lines, "Cash Advance") || NOT_FOUND,
+    otherDebitCharges: findSummaryField(lines, "Other Debit") || NOT_FOUND,
   };
+};
+
+// Rebuild the visual lines of a page. Wide gaps become double spaces, which the
+// transaction parser reads as column breaks.
+const itemsToLines = (items) => {
+  const rows = [];
+  items
+    .filter((item) => item.str.trim())
+    .forEach((item) => {
+      const [x, y] = [item.transform[4], item.transform[5]];
+      let row = rows.find((candidate) => Math.abs(candidate.y - y) < 3);
+      if (!row) {
+        row = { y, cells: [] };
+        rows.push(row);
+      }
+      row.cells.push({ x, end: x + item.width, text: item.str.trim(), size: item.height || 10 });
+    });
+
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map(({ cells }) =>
+      cells
+        .sort((a, b) => a.x - b.x)
+        .reduce((line, cell, index) => {
+          if (index === 0) return cell.text;
+          const gap = cell.x - cells[index - 1].end;
+          return `${line}${gap > cell.size ? "  " : " "}${cell.text}`;
+        }, ""),
+    );
 };
 
 const extractPdfText = async (file) => {
@@ -194,8 +225,7 @@ const extractPdfText = async (file) => {
   for (let i = 1; i <= pdf.numPages; i += 1) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    const pageText = content.items.map((item) => item.str).join(" ");
-    fullText += `${pageText}\n`;
+    fullText += `${itemsToLines(content.items).join("\n")}\n`;
   }
 
   return fullText.trim();
@@ -280,7 +310,7 @@ function App() {
       setRawText(text);
       setPaymentSummary(parseStatementSummary(text));
       const parsed = parseTransactionLines(text);
-      setTransactions(parsed.length > 0 ? parsed : sampleTransactions);
+      setTransactions(parsed);
       setActivePage("Transactions");
     } catch (err) {
       setError(err.message || "Extraction failed.");
@@ -353,8 +383,10 @@ function App() {
           {extracting && <p className="mt-4 text-sm text-primary">Extracting text from uploaded file...</p>}
           {error && <p className="mt-4 text-sm text-error">{error}</p>}
           <div className="mt-8 rounded-2xl bg-slate-100 p-4 text-sm text-secondary">
-            <p className="font-semibold text-slate-700">Reference data loaded</p>
-            <p className="mt-2">Using the sample statement image as reference until a new file is uploaded.</p>
+            <p className="font-semibold text-slate-700">{file && !error ? "Your file is loaded" : "Demo data loaded"}</p>
+            <p className="mt-2">{file && !error
+                ? "Fields the reader could not recognise are marked Not found."
+                : "These figures are made up. Upload a statement to replace them; files are read in your browser."}</p>
           </div>
         </div>
       </section>
@@ -610,7 +642,7 @@ function App() {
         <div className="flex items-center gap-4">
           <div className="hidden lg:flex items-center bg-slate-100 rounded-lg px-3 py-1.5 gap-2 text-slate-600">
             <span className="material-symbols-outlined text-[18px]">calendar_today</span>
-            <span className="text-xs">Nov 2025 - Dec 2025</span>
+            <span className="text-xs">{paymentSummary.statementPeriod}</span>
           </div>
           <button className="p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-colors">
             <span className="material-symbols-outlined">notifications</span>
